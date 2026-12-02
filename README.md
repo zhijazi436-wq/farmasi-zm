@@ -2,6 +2,8 @@
 
 A standalone static storefront for browsing the Farmasi product catalog and placing orders through WhatsApp.
 
+Customers can save products, review their saved list and shopping bag, and open product photos for a detail view with the product price and catalog information.
+
 ## Live site
 
 https://zahra-beauty-farmasi-catalog.vercel.app/

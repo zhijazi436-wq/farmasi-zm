@@ -112,6 +112,9 @@ const sortProducts = document.getElementById("sortProducts");
 const categoryFilters = document.getElementById("categoryFilters");
 const priceUpdated = document.getElementById("priceUpdated");
 const emptyState = document.getElementById("emptyState");
+const savedCount = document.getElementById("savedCount");
+const savedProductGrid = document.getElementById("savedProductGrid");
+const savedProductsEmpty = document.getElementById("savedProductsEmpty");
 const bagCount = document.getElementById("bagCount");
 const bagItems = document.getElementById("bagItems");
 const bagEmpty = document.getElementById("bagEmpty");
@@ -119,6 +122,14 @@ const bagSummary = document.getElementById("bagSummary");
 const bagTotal = document.getElementById("bagTotal");
 const whatsappOrder = document.getElementById("whatsappOrder");
 const bagStatus = document.getElementById("bagStatus");
+const productDialog = document.getElementById("productDialog");
+const productDialogImage = document.getElementById("productDialogImage");
+const productDialogCategory = document.getElementById("productDialogCategory");
+const productDialogTitle = document.getElementById("productDialogTitle");
+const productDialogPrice = document.getElementById("productDialogPrice");
+const productDialogCode = document.getElementById("productDialogCode");
+const productDialogDescription = document.getElementById("productDialogDescription");
+const productDialogCart = document.getElementById("productDialogCart");
 
 function readStorage(key) {
   try {
@@ -230,6 +241,36 @@ function renderProducts() {
   productGrid.innerHTML = filtered.map(renderProduct).join("");
 }
 
+function renderSavedProducts() {
+  const savedProducts = PRODUCTS.filter((product) => savedProductCodes.includes(product.code));
+  savedCount.textContent = String(savedProducts.length);
+  document.querySelector(".saved-nav-link").setAttribute(
+    "aria-label",
+    `Saved products, ${savedProducts.length} ${savedProducts.length === 1 ? "item" : "items"}`
+  );
+  savedProductsEmpty.hidden = savedProducts.length > 0;
+  savedProductGrid.innerHTML = savedProducts.map(renderProduct).join("");
+}
+
+function openProductDetails(code) {
+  const product = PRODUCTS.find((entry) => entry.code === code);
+  if (!product) return;
+
+  const productName = product.nameEn || product.name;
+  const categories = product.categories || [product.category];
+  productDialogImage.src = product.image;
+  productDialogImage.alt = productName;
+  productDialogCategory.textContent = [...new Set([product.category, ...categories])].join(" · ");
+  productDialogTitle.textContent = productName;
+  productDialogPrice.textContent = formatUSD(getProductPrice(product.price));
+  productDialogCode.textContent = `Product code: ${product.code}`;
+  productDialogDescription.textContent = typeof product.description === "string" && product.description.trim()
+    ? product.description
+    : "Additional product details are not available in the catalog.";
+  productDialogCart.dataset.addToBag = product.code;
+  productDialog.showModal();
+}
+
 function renderCategoryFilters() {
   const availableCategories = new Set(PRODUCTS.flatMap((product) => product.categories || [product.category]));
   const orderedCategories = [
@@ -256,7 +297,9 @@ function renderProduct(product) {
   return `
     <article class="product-card" data-product-code="${safeCode}">
       <div class="product-image-wrap">
-        <img src="${safeImage}" alt="${safeName}" loading="lazy">
+        <button class="product-image-button" type="button" data-product-details="${safeCode}" aria-label="View details for ${safeName}">
+          <img src="${safeImage}" alt="" loading="lazy">
+        </button>
         <span class="product-badge">${badge}</span>
         <button class="save-button${saved ? " saved" : ""}" type="button" data-save="${safeCode}" aria-label="${saved ? "Remove from" : "Save to"} favorites: ${safeName}" aria-pressed="${saved}">${saved ? "♥" : "♡"}</button>
       </div>
@@ -352,6 +395,9 @@ function renderBag() {
   bagSummary.hidden = items.length === 0;
   bagItems.innerHTML = items.map(({ product, quantity }) => `
     <article class="bag-item" data-bag-code="${escapeHtml(product.code)}">
+      <button class="bag-item-image" type="button" data-product-details="${escapeHtml(product.code)}" aria-label="View details for ${escapeHtml(product.nameEn || product.name)}">
+        <img src="${escapeHtml(product.image)}" alt="" loading="lazy">
+      </button>
       <div class="bag-item-info">
         <h3>${escapeHtml(product.nameEn || product.name)}</h3>
         <span>${escapeHtml(product.code)} · ${formatUSD(getProductPrice(product.price))} each</span>
@@ -387,7 +433,23 @@ function toggleSavedProduct(code) {
     : [...savedProductCodes, code];
   const saved = writeStorage(SAVED_STORAGE_KEY, JSON.stringify(savedProductCodes));
   renderProducts();
+  renderSavedProducts();
   if (!saved) console.error("Could not save Farmasi favorites for the next visit.");
+}
+
+function handleProductGridClick(event) {
+  const detailsButton = event.target.closest("[data-product-details]");
+  if (detailsButton) {
+    openProductDetails(detailsButton.dataset.productDetails);
+    return;
+  }
+  const saveButton = event.target.closest("[data-save]");
+  if (saveButton) {
+    toggleSavedProduct(saveButton.dataset.save);
+    return;
+  }
+  const addButton = event.target.closest("[data-add-to-bag]");
+  if (addButton) addToBag(addButton.dataset.addToBag);
 }
 
 renderCategoryFilters();
@@ -404,17 +466,30 @@ categoryFilters.addEventListener("click", (event) => {
 
 productSearch.addEventListener("input", renderProducts);
 sortProducts.addEventListener("change", renderProducts);
-productGrid.addEventListener("click", (event) => {
-  const button = event.target.closest("[data-save]");
-  if (button) toggleSavedProduct(button.dataset.save);
-});
-productGrid.addEventListener("click", (event) => {
-  const button = event.target.closest("[data-add-to-bag]");
-  if (button) addToBag(button.dataset.addToBag);
-});
+productGrid.addEventListener("click", handleProductGridClick);
+savedProductGrid.addEventListener("click", handleProductGridClick);
 bagItems.addEventListener("click", (event) => {
+  const detailsButton = event.target.closest("[data-product-details]");
+  if (detailsButton) {
+    openProductDetails(detailsButton.dataset.productDetails);
+    return;
+  }
   const button = event.target.closest("[data-remove]");
   if (button) updateBagQuantity(button.dataset.remove, 0);
+});
+productDialog.addEventListener("click", (event) => {
+  if (event.target.closest(".product-dialog-close")) {
+    productDialog.close();
+    return;
+  }
+  const addButton = event.target.closest("[data-add-to-bag]");
+  if (addButton) {
+    addToBag(addButton.dataset.addToBag);
+    productDialog.close();
+  }
+});
+productDialog.addEventListener("click", (event) => {
+  if (event.target === productDialog) productDialog.close();
 });
 bagItems.addEventListener("change", (event) => {
   const input = event.target.closest("[data-quantity]");
@@ -434,4 +509,5 @@ whatsappOrder.addEventListener("click", (event) => {
 loadStoredPrices();
 priceUpdated.textContent = `1 TRY = $${USD_PER_TRY} · FX ${fxDate} · prices ${priceSnapshotDate}`;
 renderProducts();
+renderSavedProducts();
 renderBag();
