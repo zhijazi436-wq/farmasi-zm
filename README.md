@@ -2,7 +2,7 @@
 
 A standalone static storefront for browsing the Farmasi product catalog and placing orders through WhatsApp.
 
-Customers can save products, review their saved list and shopping bag, and open product photos for a detail view with the product price and catalog information.
+Customers can save products, open dedicated Saved Products and Shopping Bag pages in new tabs, and open product photos for a detail view with the product price and catalog information.
 Vercel Web Analytics is enabled on the project and reports visitor and page-view data after deployment.
 
 ## Live site
@@ -12,6 +12,8 @@ https://zahra-beauty-farmasi-catalog.vercel.app/
 ## Project structure
 
 - `farmasi-site/index.html` - storefront entry point
+- `farmasi-site/saved.html` - saved products page
+- `farmasi-site/bag.html` - shopping bag and WhatsApp order page
 - `farmasi-site/farmasi.css` - layout and styling
 - `farmasi-site/farmasi.js` - catalog display, search, saved items, and shopping bag
 - `farmasi-site/farmasi-products.js` - product catalog and price snapshot

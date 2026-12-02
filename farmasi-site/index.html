@@ -17,11 +17,11 @@
       </a>
       <nav class="main-nav" aria-label="Main navigation">
         <a href="#catalog">Catalog</a>
-        <a class="saved-nav-link" href="#saved" target="_blank" rel="noopener noreferrer" aria-label="Saved products, 0 items">
+        <a class="saved-nav-link" href="saved.html" target="_blank" rel="noopener noreferrer" aria-label="Saved products, 0 items">
           <span>Saved</span>
           <span id="savedCount" class="saved-count" aria-live="polite">0</span>
         </a>
-        <a class="bag-nav-link" href="#bag" target="_blank" rel="noopener noreferrer" aria-label="Shopping bag, 0 items">
+        <a class="bag-nav-link" href="bag.html" target="_blank" rel="noopener noreferrer" aria-label="Shopping bag, 0 items">
           <svg class="cart-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none">
             <path d="M3 4h2l2.2 10.1a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 1.9-1.4L21 8H6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
             <circle cx="10" cy="20" r="1.3" fill="currentColor"/>
@@ -89,45 +89,8 @@
       </div>
     </section>
 
-    <section class="saved-section page-width" id="saved">
-      <div class="section-heading">
-        <div>
-          <span class="eyebrow">YOUR FAVORITES</span>
-          <h2>Saved products</h2>
-          <p>Products you saved for later.</p>
-        </div>
-      </div>
-      <div class="product-grid" id="savedProductGrid"></div>
-      <div class="empty-state saved-empty" id="savedProductsEmpty">
-        <span aria-hidden="true">♡</span>
-        <h3>No saved products yet</h3>
-        <p>Save a product from the catalog and it will appear here.</p>
-      </div>
-    </section>
-
-    <section class="bag-section page-width" id="bag">
-      <div class="section-heading">
-        <div>
-          <span class="eyebrow">YOUR PICKS</span>
-          <h2>Shopping bag</h2>
-          <p>Review your items, then send your order by WhatsApp.</p>
-        </div>
-      </div>
-      <div id="bagItems" class="bag-items"></div>
-      <div id="bagEmpty" class="bag-empty">
-        <p>Your bag is empty. Add products from the catalog to get started.</p>
-      </div>
-      <div id="bagSummary" class="bag-summary" hidden>
-        <span>Order total</span>
-        <strong id="bagTotal">$0.00</strong>
-      </div>
-      <a id="whatsappOrder" class="button button-dark whatsapp-order" href="https://wa.me/9613984665" target="_blank" rel="noopener noreferrer" aria-disabled="true">
-        Send order on WhatsApp <span aria-hidden="true">↗</span>
-      </a>
-      <p id="bagStatus" class="bag-status" role="status" aria-live="polite"></p>
-    </section>
-
   </main>
+  <p id="bagStatus" class="visually-hidden" role="status" aria-live="polite"></p>
 
   <dialog class="product-dialog" id="productDialog" aria-labelledby="productDialogTitle">
     <div class="product-dialog-shell">

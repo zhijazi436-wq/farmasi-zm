@@ -188,8 +188,12 @@ function loadShoppingBag() {
 function saveShoppingBag() {
   const saved = writeStorage(BAG_STORAGE_KEY, JSON.stringify(shoppingBag));
   if (!saved) {
-    bagStatus.textContent = "Your bag changed, but this browser could not save it for your next visit.";
+    setBagStatus("Your bag changed, but this browser could not save it for your next visit.");
   }
+}
+
+function setBagStatus(message) {
+  if (bagStatus) bagStatus.textContent = message;
 }
 
 function loadStoredPrices() {
@@ -224,7 +228,8 @@ function normalizeText(value) {
 }
 
 function renderProducts() {
-  const query = normalizeText(productSearch.value);
+  if (!productGrid) return;
+  const query = normalizeText(productSearch ? productSearch.value : "");
   const filtered = PRODUCTS.filter((product) => {
     const categories = product.categories || [product.category];
     const matchesCategory = activeCategory === "all" || categories.includes(activeCategory);
@@ -232,29 +237,32 @@ function renderProducts() {
     return matchesCategory && matchesQuery;
   });
 
-  if (sortProducts.value === "price-low") filtered.sort((a, b) => getProductPrice(a.price) - getProductPrice(b.price));
-  if (sortProducts.value === "price-high") filtered.sort((a, b) => getProductPrice(b.price) - getProductPrice(a.price));
-  if (sortProducts.value === "name") filtered.sort((a, b) => a.name.localeCompare(b.name, "tr"));
+  if (sortProducts && sortProducts.value === "price-low") filtered.sort((a, b) => getProductPrice(a.price) - getProductPrice(b.price));
+  if (sortProducts && sortProducts.value === "price-high") filtered.sort((a, b) => getProductPrice(b.price) - getProductPrice(a.price));
+  if (sortProducts && sortProducts.value === "name") filtered.sort((a, b) => a.name.localeCompare(b.name, "tr"));
 
-  resultsCount.textContent = `${filtered.length} ${filtered.length === 1 ? "product" : "products"}`;
-  emptyState.hidden = filtered.length !== 0;
+  if (resultsCount) resultsCount.textContent = `${filtered.length} ${filtered.length === 1 ? "product" : "products"}`;
+  if (emptyState) emptyState.hidden = filtered.length !== 0;
   productGrid.innerHTML = filtered.map(renderProduct).join("");
 }
 
 function renderSavedProducts() {
   const savedProducts = PRODUCTS.filter((product) => savedProductCodes.includes(product.code));
-  savedCount.textContent = String(savedProducts.length);
-  document.querySelector(".saved-nav-link").setAttribute(
-    "aria-label",
-    `Saved products, ${savedProducts.length} ${savedProducts.length === 1 ? "item" : "items"}`
-  );
-  savedProductsEmpty.hidden = savedProducts.length > 0;
-  savedProductGrid.innerHTML = savedProducts.map(renderProduct).join("");
+  const savedNavLink = document.querySelector(".saved-nav-link");
+  if (savedCount) savedCount.textContent = String(savedProducts.length);
+  if (savedNavLink) {
+    savedNavLink.setAttribute(
+      "aria-label",
+      `Saved products, ${savedProducts.length} ${savedProducts.length === 1 ? "item" : "items"}`
+    );
+  }
+  if (savedProductsEmpty) savedProductsEmpty.hidden = savedProducts.length > 0;
+  if (savedProductGrid) savedProductGrid.innerHTML = savedProducts.map(renderProduct).join("");
 }
 
 function openProductDetails(code) {
   const product = PRODUCTS.find((entry) => entry.code === code);
-  if (!product) return;
+  if (!product || !productDialog) return;
 
   const productName = product.nameEn || product.name;
   const categories = product.categories || [product.category];
@@ -272,6 +280,7 @@ function openProductDetails(code) {
 }
 
 function renderCategoryFilters() {
+  if (!categoryFilters) return;
   const availableCategories = new Set(PRODUCTS.flatMap((product) => product.categories || [product.category]));
   const orderedCategories = [
     ...CATEGORY_ORDER.filter((category) => availableCategories.has(category)),
@@ -330,16 +339,16 @@ function renderProduct(product) {
 function addToBag(code) {
   const product = PRODUCTS.find((entry) => entry.code === code);
   if (!product) {
-    bagStatus.textContent = "That product is no longer available in the catalog.";
+    setBagStatus("That product is no longer available in the catalog.");
     return;
   }
   const quantity = shoppingBag[code] || 0;
   if (quantity >= 99) {
-    bagStatus.textContent = "You can add up to 99 of each product.";
+    setBagStatus("You can add up to 99 of each product.");
     return;
   }
   shoppingBag[code] = quantity + 1;
-  bagStatus.textContent = `${product.nameEn || product.name} added to your bag.`;
+  setBagStatus(`${product.nameEn || product.name} added to your bag.`);
   saveShoppingBag();
   renderBag();
 }
@@ -386,13 +395,17 @@ function renderBag() {
   const orderTotal = items.reduce((total, { product, quantity }) =>
     total + getProductPrice(product.price) * quantity, 0);
 
-  bagCount.textContent = String(itemCount);
-  document.querySelector(".bag-nav-link").setAttribute(
-    "aria-label",
-    `Shopping bag, ${itemCount} ${itemCount === 1 ? "item" : "items"}`
-  );
-  bagEmpty.hidden = items.length > 0;
-  bagSummary.hidden = items.length === 0;
+  const bagNavLink = document.querySelector(".bag-nav-link");
+  if (bagCount) bagCount.textContent = String(itemCount);
+  if (bagNavLink) {
+    bagNavLink.setAttribute(
+      "aria-label",
+      `Shopping bag, ${itemCount} ${itemCount === 1 ? "item" : "items"}`
+    );
+  }
+  if (!bagItems) return;
+  if (bagEmpty) bagEmpty.hidden = items.length > 0;
+  if (bagSummary) bagSummary.hidden = items.length === 0;
   bagItems.innerHTML = items.map(({ product, quantity }) => `
     <article class="bag-item" data-bag-code="${escapeHtml(product.code)}">
       <button class="bag-item-image" type="button" data-product-details="${escapeHtml(product.code)}" aria-label="View details for ${escapeHtml(product.nameEn || product.name)}">
@@ -410,11 +423,13 @@ function renderBag() {
       <button class="bag-remove" type="button" data-remove="${escapeHtml(product.code)}" aria-label="Remove ${escapeHtml(product.nameEn || product.name)} from bag">Remove</button>
     </article>
   `).join("");
-  bagTotal.textContent = formatUSD(orderTotal);
-  whatsappOrder.href = items.length > 0
-    ? createWhatsAppOrder(items, orderTotal)
-    : `https://wa.me/${ORDER_WHATSAPP_NUMBER}`;
-  whatsappOrder.setAttribute("aria-disabled", String(items.length === 0));
+  if (bagTotal) bagTotal.textContent = formatUSD(orderTotal);
+  if (whatsappOrder) {
+    whatsappOrder.href = items.length > 0
+      ? createWhatsAppOrder(items, orderTotal)
+      : `https://wa.me/${ORDER_WHATSAPP_NUMBER}`;
+    whatsappOrder.setAttribute("aria-disabled", String(items.length === 0));
+  }
 }
 
 function escapeHtml(value) {
@@ -454,60 +469,85 @@ function handleProductGridClick(event) {
 
 renderCategoryFilters();
 
-categoryFilters.addEventListener("click", (event) => {
-  const button = event.target.closest("[data-category]");
-  if (!button) return;
-  activeCategory = button.dataset.category;
-  categoryFilters.querySelectorAll(".filter-chip").forEach((chip) => {
-    chip.classList.toggle("active", chip === button);
+if (categoryFilters) {
+  categoryFilters.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-category]");
+    if (!button) return;
+    activeCategory = button.dataset.category;
+    categoryFilters.querySelectorAll(".filter-chip").forEach((chip) => {
+      chip.classList.toggle("active", chip === button);
+    });
+    renderProducts();
   });
-  renderProducts();
-});
-
-productSearch.addEventListener("input", renderProducts);
-sortProducts.addEventListener("change", renderProducts);
-productGrid.addEventListener("click", handleProductGridClick);
-savedProductGrid.addEventListener("click", handleProductGridClick);
-bagItems.addEventListener("click", (event) => {
-  const detailsButton = event.target.closest("[data-product-details]");
-  if (detailsButton) {
-    openProductDetails(detailsButton.dataset.productDetails);
-    return;
-  }
-  const button = event.target.closest("[data-remove]");
-  if (button) updateBagQuantity(button.dataset.remove, 0);
-});
-productDialog.addEventListener("click", (event) => {
-  if (event.target.closest(".product-dialog-close")) {
-    productDialog.close();
-    return;
-  }
-  const addButton = event.target.closest("[data-add-to-bag]");
-  if (addButton) {
-    addToBag(addButton.dataset.addToBag);
-    productDialog.close();
-  }
-});
-productDialog.addEventListener("click", (event) => {
-  if (event.target === productDialog) productDialog.close();
-});
-bagItems.addEventListener("change", (event) => {
-  const input = event.target.closest("[data-quantity]");
-  if (!input) return;
-  const quantity = Number(input.value);
-  if (!Number.isInteger(quantity) || quantity < 0 || quantity > 99) {
-    bagStatus.textContent = "Choose a quantity from 0 to 99.";
-    renderBag();
-    return;
-  }
-  updateBagQuantity(input.dataset.quantity, quantity);
-});
-whatsappOrder.addEventListener("click", (event) => {
-  if (Object.keys(shoppingBag).length === 0) event.preventDefault();
-});
+}
+if (productSearch) productSearch.addEventListener("input", renderProducts);
+if (sortProducts) sortProducts.addEventListener("change", renderProducts);
+if (productGrid) productGrid.addEventListener("click", handleProductGridClick);
+if (savedProductGrid) savedProductGrid.addEventListener("click", handleProductGridClick);
+if (bagItems) {
+  bagItems.addEventListener("click", (event) => {
+    const detailsButton = event.target.closest("[data-product-details]");
+    if (detailsButton) {
+      openProductDetails(detailsButton.dataset.productDetails);
+      return;
+    }
+    const button = event.target.closest("[data-remove]");
+    if (button) updateBagQuantity(button.dataset.remove, 0);
+  });
+  bagItems.addEventListener("change", (event) => {
+    const input = event.target.closest("[data-quantity]");
+    if (!input) return;
+    const quantity = Number(input.value);
+    if (!Number.isInteger(quantity) || quantity < 0 || quantity > 99) {
+      setBagStatus("Choose a quantity from 0 to 99.");
+      renderBag();
+      return;
+    }
+    updateBagQuantity(input.dataset.quantity, quantity);
+  });
+}
+if (productDialog) {
+  productDialog.addEventListener("click", (event) => {
+    if (event.target.closest(".product-dialog-close")) {
+      productDialog.close();
+      return;
+    }
+    const addButton = event.target.closest("[data-add-to-bag]");
+    if (addButton) {
+      addToBag(addButton.dataset.addToBag);
+      productDialog.close();
+    }
+  });
+  productDialog.addEventListener("click", (event) => {
+    if (event.target === productDialog) productDialog.close();
+  });
+}
+if (whatsappOrder) {
+  whatsappOrder.addEventListener("click", (event) => {
+    if (Object.keys(shoppingBag).length === 0) event.preventDefault();
+  });
+}
 
 loadStoredPrices();
-priceUpdated.textContent = `1 TRY = $${USD_PER_TRY} · FX ${fxDate} · prices ${priceSnapshotDate}`;
+if (priceUpdated) priceUpdated.textContent = `1 TRY = $${USD_PER_TRY} · FX ${fxDate} · prices ${priceSnapshotDate}`;
 renderProducts();
 renderSavedProducts();
 renderBag();
+
+window.addEventListener("storage", (event) => {
+  if (
+    event.key !== null
+    && event.key !== SAVED_STORAGE_KEY
+    && event.key !== BAG_STORAGE_KEY
+    && event.key !== PRICE_STORAGE_KEY
+  ) return;
+  if (event.key === null || event.key === SAVED_STORAGE_KEY) savedProductCodes = loadSavedProducts();
+  if (event.key === null || event.key === BAG_STORAGE_KEY) shoppingBag = loadShoppingBag();
+  if (event.key === PRICE_STORAGE_KEY) {
+    loadStoredPrices();
+    if (priceUpdated) priceUpdated.textContent = `1 TRY = $${USD_PER_TRY} · FX ${fxDate} · prices ${priceSnapshotDate}`;
+  }
+  renderProducts();
+  renderSavedProducts();
+  renderBag();
+});

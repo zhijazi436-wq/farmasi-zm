@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fcfaf6">
+  <meta name="description" content="View and manage your saved Farmasi products.">
+  <title>Saved Products | Zahra Beauty</title>
+  <link rel="stylesheet" href="farmasi.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="page-width header-inner">
+      <a class="brand" href="index.html#home" aria-label="Zahra Beauty, Farmasi catalog">
+        <span class="brand-mark" aria-hidden="true">z.</span>
+        <span class="brand-name">zahra <strong>beauty</strong><small>farmasi catalog</small></span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="index.html#catalog">Catalog</a>
+        <a class="saved-nav-link" href="saved.html" target="_blank" rel="noopener noreferrer" aria-label="Saved products, 0 items">
+          <span>Saved</span>
+          <span id="savedCount" class="saved-count" aria-live="polite">0</span>
+        </a>
+        <a class="bag-nav-link" href="bag.html" target="_blank" rel="noopener noreferrer" aria-label="Shopping bag, 0 items">
+          <svg class="cart-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none">
+            <path d="M3 4h2l2.2 10.1a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 1.9-1.4L21 8H6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="10" cy="20" r="1.3" fill="currentColor"/>
+            <circle cx="18" cy="20" r="1.3" fill="currentColor"/>
+          </svg>
+          <span>My bag</span>
+          <span id="bagCount" class="bag-count" aria-live="polite">0</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="standalone-main">
+    <section class="saved-section page-width standalone-section" aria-labelledby="savedTitle">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">YOUR FAVORITES</span>
+          <h1 id="savedTitle">Saved products</h1>
+          <p>Products you saved for later.</p>
+        </div>
+      </div>
+      <div class="product-grid" id="savedProductGrid"></div>
+      <div class="empty-state saved-empty" id="savedProductsEmpty">
+        <span aria-hidden="true">♡</span>
+        <h2>No saved products yet</h2>
+        <p>Save a product from the catalog and it will appear here.</p>
+        <a class="button button-dark" href="index.html#catalog">Browse the catalog</a>
+      </div>
+    </section>
+    <p id="bagStatus" class="visually-hidden" role="status" aria-live="polite"></p>
+  </main>
+
+  <dialog class="product-dialog" id="productDialog" aria-labelledby="productDialogTitle">
+    <div class="product-dialog-shell">
+      <button class="product-dialog-close" type="button" aria-label="Close product details">×</button>
+      <div class="product-dialog-content">
+        <img class="product-dialog-image" id="productDialogImage" alt="">
+        <div class="product-dialog-info">
+          <span class="product-category" id="productDialogCategory"></span>
+          <h2 id="productDialogTitle"></h2>
+          <strong class="product-dialog-price" id="productDialogPrice"></strong>
+          <p class="product-dialog-code" id="productDialogCode"></p>
+          <p class="product-dialog-description" id="productDialogDescription"></p>
+          <button class="button button-dark product-dialog-cart" id="productDialogCart" type="button">
+            Add to cart
+          </button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <footer class="site-footer">
+    <div class="page-width footer-inner">
+      <a class="brand footer-brand" href="index.html#home">
+        <span class="brand-mark" aria-hidden="true">z.</span>
+        <span class="brand-name">zahra <strong>beauty</strong><small>farmasi catalog</small></span>
+      </a>
+      <p>Independent Farmasi catalog. Product availability and exchange rates may change.</p>
+    </div>
+    <div class="page-width footer-bottom">© 2026 Zahra Beauty · Farmasi Türkiye</div>
+  </footer>
+  <script>
+    window.va = window.va || function () {
+      (window.vaq = window.vaq || []).push(arguments);
+    };
+  </script>
+  <script defer src="/_vercel/insights/script.js"></script>
+  <script src="farmasi-products.js"></script>
+  <script src="farmasi.js"></script>
+</body>
+</html>
