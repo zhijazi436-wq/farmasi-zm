@@ -3,6 +3,7 @@
 A standalone static storefront for browsing the Farmasi product catalog and placing orders through WhatsApp.
 
 Customers can save products, review their saved list and shopping bag, and open product photos for a detail view with the product price and catalog information.
+Vercel Web Analytics is enabled on the project and reports visitor and page-view data after deployment.
 
 ## Live site
 
