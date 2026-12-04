@@ -84,6 +84,7 @@ const CATEGORY_ORDER = [
   "Dr. C. Tuna"
 ];
 const PRICE_MARKUP_RATE = 0.35;
+const PRICE_ADDITION_USD = 3;
 const USD_PER_TRY = window.FARMASI_USD_PER_TRY;
 
 const formatUSD = (amountInUSD) => new Intl.NumberFormat("en-US", {
@@ -93,7 +94,7 @@ const formatUSD = (amountInUSD) => new Intl.NumberFormat("en-US", {
 }).format(amountInUSD);
 
 function getProductPrice(amountInTRY) {
-  return Math.round(amountInTRY * USD_PER_TRY * (1 + PRICE_MARKUP_RATE) * 100) / 100;
+  return Math.round((amountInTRY * USD_PER_TRY * (1 + PRICE_MARKUP_RATE) + PRICE_ADDITION_USD) * 100) / 100;
 }
 
 let activeCategory = "all";
